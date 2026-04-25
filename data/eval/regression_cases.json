@@ -1,0 +1,188 @@
+{
+  "version": "v1.0.0",
+  "description": "Deterministic regression suite for literature-agent quality checks.",
+  "cases": [
+    {
+      "id": "zh-med-001",
+      "topic": "大语言模型在医疗诊断中的应用",
+      "language": "zh",
+      "maxReferences": 10,
+      "searchDepth": 8,
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 1.0,
+      "minRelevanceRatio": 0.6
+    },
+    {
+      "id": "zh-med-002",
+      "topic": "医疗LLM幻觉风险评估与缓解",
+      "language": "zh",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 1.0,
+      "minRelevanceRatio": 0.5
+    },
+    {
+      "id": "zh-med-003",
+      "topic": "临床决策支持中的大模型综述",
+      "language": "zh",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 1.0,
+      "minRelevanceRatio": 0.5
+    },
+    {
+      "id": "zh-med-004",
+      "topic": "多模态大模型在医疗影像诊断中的进展",
+      "language": "zh",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 2,
+      "minGroundedRatio": 1.0,
+      "minRelevanceRatio": 0.5
+    },
+    {
+      "id": "zh-med-005",
+      "topic": "医疗RAG问答系统的可靠性设计",
+      "language": "zh",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 1.0,
+      "minRelevanceRatio": 0.5
+    },
+    {
+      "id": "zh-med-006",
+      "topic": "临床NLP基准与基础模型趋势",
+      "language": "zh",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 2,
+      "minGroundedRatio": 0.95,
+      "minRelevanceRatio": 0.5
+    },
+    {
+      "id": "zh-med-007",
+      "topic": "放射科报告生成中的Transformer模型",
+      "language": "zh",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 0.95,
+      "minRelevanceRatio": 0.4
+    },
+    {
+      "id": "zh-gen-001",
+      "topic": "证据约束写作与提示工程模式",
+      "language": "zh",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 0.95,
+      "minRelevanceRatio": 0.4
+    },
+    {
+      "id": "zh-med-008",
+      "topic": "基于大模型的诊断决策系统综述",
+      "language": "zh",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 0.95,
+      "minRelevanceRatio": 0.5
+    },
+    {
+      "id": "zh-gen-002",
+      "topic": "Transformer架构与Scaling Laws实践边界",
+      "language": "zh",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 0.95,
+      "minRelevanceRatio": 0.4
+    },
+    {
+      "id": "zh-gen-003",
+      "topic": "碳中和政策对新能源产业的影响",
+      "language": "zh",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 0.9,
+      "minRelevanceRatio": 0.35
+    },
+    {
+      "id": "zh-gen-004",
+      "topic": "多模态大模型在机器人任务规划中的应用",
+      "language": "zh",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 0.9,
+      "minRelevanceRatio": 0.35
+    },
+    {
+      "id": "zh-gen-005",
+      "topic": "量子计算在现代密码学中的应用",
+      "language": "zh",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 0.9,
+      "minRelevanceRatio": 0.35
+    },
+    {
+      "id": "en-med-001",
+      "topic": "evidence-grounded large language models for medical diagnosis",
+      "language": "en",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 2,
+      "minGroundedRatio": 1.0,
+      "minRelevanceRatio": 0.6
+    },
+    {
+      "id": "en-med-002",
+      "topic": "hallucination mitigation in medical llm assistants",
+      "language": "en",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 2,
+      "minGroundedRatio": 0.95,
+      "minRelevanceRatio": 0.5
+    },
+    {
+      "id": "en-med-003",
+      "topic": "multimodal llms in medical imaging review",
+      "language": "en",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 2,
+      "minGroundedRatio": 0.95,
+      "minRelevanceRatio": 0.5
+    },
+    {
+      "id": "en-med-004",
+      "topic": "clinical nlp foundation models benchmarks and trends",
+      "language": "en",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 2,
+      "minGroundedRatio": 0.95,
+      "minRelevanceRatio": 0.5
+    },
+    {
+      "id": "en-med-005",
+      "topic": "radiology report generation with transformer models",
+      "language": "en",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 0.9,
+      "minRelevanceRatio": 0.4
+    },
+    {
+      "id": "en-gen-001",
+      "topic": "prompt engineering for evidence-grounded ai writing",
+      "language": "en",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 0.9,
+      "minRelevanceRatio": 0.4
+    },
+    {
+      "id": "en-gen-002",
+      "topic": "transformer architectures and scaling laws review",
+      "language": "en",
+      "useExternalKnowledge": false,
+      "minReferenceCount": 1,
+      "minGroundedRatio": 0.9,
+      "minRelevanceRatio": 0.4
+    }
+  ]
+}
