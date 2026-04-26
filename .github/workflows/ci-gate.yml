@@ -42,9 +42,14 @@ jobs:
       - name: Run deterministic regression suite
         run: python -m app.eval.run_regression --output data/eval/reports/regression_ci.json
 
+      - name: Run deterministic retrieval benchmark
+        run: python -m app.eval.run_retrieval_eval --output data/eval/reports/retrieval_ci.json
+
       - name: Upload regression report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: regression-report
-          path: data/eval/reports/regression_ci.json
+          name: evaluation-reports
+          path: |
+            data/eval/reports/regression_ci.json
+            data/eval/reports/retrieval_ci.json

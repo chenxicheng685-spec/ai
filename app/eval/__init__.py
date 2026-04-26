@@ -1,2 +1,10 @@
-"""Regression evaluation utilities for deterministic quality checks."""
+"""
+模块说明：
+- 职责：评测模块，负责回归测试与检索指标计算。
+- 数据结构：
+  - 本模块以流程函数为主，没有定义复杂类结构。
+- 参数注入：以函数参数传递为主，由调用方显式注入依赖。
+- 主要入口：
+  - 无显式顶层入口。
+"""
 

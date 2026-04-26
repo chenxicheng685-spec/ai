@@ -1,3 +1,24 @@
+"""
+模块说明：
+- 职责：评测模块，负责回归测试与检索指标计算。
+- 数据结构：
+  - RegressionCase (继承 BaseModel)，字段示例：id: str, topic: str, language: str, maxReferences: int
+  - RegressionSuiteDataset (继承 BaseModel)，字段示例：version: str, description: str, cases: list[RegressionCase]
+  - CaseMetrics，字段示例：reference_count: int, grounded_ratio: float, relevance_ratio: float, domain_ratio: float
+  - CaseResult，字段示例：case_id: str, topic: str, status: str, passed: bool
+- 参数注入：通过 Pydantic `Field` 注入字段约束与默认值。
+- 主要入口：
+  - RegressionCase
+  - RegressionSuiteDataset
+  - CaseMetrics
+  - CaseResult
+  - load_regression_cases
+  - _extract_tool_names
+  - _calc_relevance_ratio
+  - _calc_domain_ratio
+"""
+
+
 from __future__ import annotations
 
 import json
@@ -19,6 +40,7 @@ DEFAULT_REQUIRED_TOOLS = [
     "plan_queries",
     "search_literature",
     "rank_and_dedup",
+    "rerank_candidates",
     "topic_filter",
     "summarize_papers",
     "fetch_content",
@@ -26,15 +48,34 @@ DEFAULT_REQUIRED_TOOLS = [
     "merge_chunks",
     "retrieve_evidence",
     "hybrid_rank",
+    "react_decide_evidence_strategy",
+    "rerank_evidence",
     "quality_gate",
     "write_report",
     "align_outputs_by_claims",
+    "grounding_hard_gate",
     "validate_grounding",
     "validate_references",
 ]
 
 
 class RegressionCase(BaseModel):
+    """
+    类说明：
+    - 作用：Pydantic 数据模型，用于请求/响应或内部对象结构校验。
+    - 数据结构：
+      - id: str
+      - topic: str
+      - language: str
+      - maxReferences: int
+      - searchDepth: int
+      - useExternalKnowledge: bool
+      - minReferenceCount: int
+      - minGroundedRatio: float
+    - 参数注入：实例化参数由调用方构造并传入。
+    """
+
+
     id: str = Field(..., min_length=1)
     topic: str = Field(..., min_length=3)
     language: str = Field(default="zh")
@@ -49,6 +90,17 @@ class RegressionCase(BaseModel):
 
 
 class RegressionSuiteDataset(BaseModel):
+    """
+    类说明：
+    - 作用：Pydantic 数据模型，用于请求/响应或内部对象结构校验。
+    - 数据结构：
+      - version: str
+      - description: str
+      - cases: list[RegressionCase]
+    - 参数注入：实例化参数由调用方构造并传入。
+    """
+
+
     version: str = "v1"
     description: str = ""
     cases: list[RegressionCase] = Field(default_factory=list, min_length=1)
@@ -56,6 +108,21 @@ class RegressionSuiteDataset(BaseModel):
 
 @dataclass
 class CaseMetrics:
+    """
+    类说明：
+    - 作用：业务类，封装状态与相关方法。
+    - 数据结构：
+      - reference_count: int
+      - grounded_ratio: float
+      - relevance_ratio: float
+      - domain_ratio: float
+      - aligned_references: bool
+      - claims_total: int
+      - evidence_count: int
+    - 参数注入：实例化参数由调用方构造并传入。
+    """
+
+
     reference_count: int
     grounded_ratio: float
     relevance_ratio: float
@@ -67,6 +134,22 @@ class CaseMetrics:
 
 @dataclass
 class CaseResult:
+    """
+    类说明：
+    - 作用：业务类，封装状态与相关方法。
+    - 数据结构：
+      - case_id: str
+      - topic: str
+      - status: str
+      - passed: bool
+      - failures: list[str]
+      - checks: dict[str, bool]
+      - metrics: CaseMetrics | None
+      - required_tools_missing: list[str]
+    - 参数注入：实例化参数由调用方构造并传入。
+    """
+
+
     case_id: str
     topic: str
     status: str
@@ -78,6 +161,22 @@ class CaseResult:
     tool_names: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
+        """
+        函数说明：
+        - 作用：业务处理函数，完成一个明确的子任务。
+        - 参数注入：
+          - 参数由调用方在函数调用时显式传入。
+        - 输入数据结构：
+          - self: Any，默认=无默认值，说明：类实例本身，由 Python 运行时自动传入。
+        - 输出数据结构：dict[str, Any]
+        - 执行步骤：
+          1. 表达式执行：'Method "to_dict" of class "CaseResult".'
+          2. 变量赋值：payload <- asdict(self)
+          3. 条件判断：if self.metrics is not None
+          4. 结果返回：return payload
+        """
+
+
         payload = asdict(self)
         if self.metrics is not None:
             payload["metrics"] = asdict(self.metrics)
@@ -85,17 +184,65 @@ class CaseResult:
 
 
 def load_regression_cases(path: str | Path) -> RegressionSuiteDataset:
+    """
+    函数说明：
+    - 作用：业务处理函数，完成一个明确的子任务。
+    - 参数注入：
+      - 参数由调用方在函数调用时显式传入。
+    - 输入数据结构：
+      - path: str | Path，默认=无默认值，说明：由调用方提供的业务参数。
+    - 输出数据结构：RegressionSuiteDataset
+    - 执行步骤：
+      1. 表达式执行：'Business function "load_regression_cases".'
+      2. 变量赋值：raw <- json.loads(Path(path).read_text(encoding='utf-8'))
+      3. 结果返回：return RegressionSuiteDataset.model_validate(raw)
+    """
+
+
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     return RegressionSuiteDataset.model_validate(raw)
 
 
 def _extract_tool_names(response: GenerateResponse) -> list[str]:
+    """
+    函数说明：
+    - 作用：内部辅助函数，被同模块核心流程调用。
+    - 参数注入：
+      - 参数由调用方在函数调用时显式传入。
+    - 输入数据结构：
+      - response: GenerateResponse，默认=无默认值，说明：由调用方提供的业务参数。
+    - 输出数据结构：list[str]
+    - 执行步骤：
+      1. 表达式执行：'Internal helper for "app/eval/regression_suite.py".'
+      2. 条件判断：if response.runTrace is None
+      3. 结果返回：return [step.tool for step in response.runTrace.steps]
+    """
+
+
     if response.runTrace is None:
         return []
     return [step.tool for step in response.runTrace.steps]
 
 
 def _calc_relevance_ratio(topic: str, references: list[dict[str, Any]]) -> float:
+    """
+    函数说明：
+    - 作用：内部辅助函数，被同模块核心流程调用。
+    - 参数注入：
+      - 参数由调用方在函数调用时显式传入。
+    - 输入数据结构：
+      - topic: str，默认=无默认值，说明：用户主题输入，用于检索和写作主线。
+      - references: list[dict[str, Any]]，默认=无默认值，说明：参考文献条目集合。
+    - 输出数据结构：float
+    - 执行步骤：
+      1. 表达式执行：'Internal helper for "app/eval/regression_suite.py".'
+      2. 条件判断：if not references
+      3. 变量赋值：hits <- 0
+      4. 循环处理：for ref in references
+      5. 结果返回：return round(hits / len(references), 4)
+    """
+
+
     if not references:
         return 0.0
     hits = 0
@@ -107,6 +254,24 @@ def _calc_relevance_ratio(topic: str, references: list[dict[str, Any]]) -> float
 
 
 def _calc_domain_ratio(topic: str, references: list[dict[str, Any]]) -> float:
+    """
+    函数说明：
+    - 作用：内部辅助函数，被同模块核心流程调用。
+    - 参数注入：
+      - 参数由调用方在函数调用时显式传入。
+    - 输入数据结构：
+      - topic: str，默认=无默认值，说明：用户主题输入，用于检索和写作主线。
+      - references: list[dict[str, Any]]，默认=无默认值，说明：参考文献条目集合。
+    - 输出数据结构：float
+    - 执行步骤：
+      1. 表达式执行：'Internal helper for "app/eval/regression_suite.py".'
+      2. 条件判断：if not references
+      3. 变量赋值：hits <- 0
+      4. 循环处理：for ref in references
+      5. 结果返回：return round(hits / len(references), 4)
+    """
+
+
     if not references:
         return 0.0
     hits = 0
@@ -122,6 +287,25 @@ def _check_alignment(
     evidence: list[dict[str, Any]],
     claim_map: list[dict[str, Any]],
 ) -> bool:
+    """
+    函数说明：
+    - 作用：内部辅助函数，被同模块核心流程调用。
+    - 参数注入：
+      - 参数由调用方在函数调用时显式传入。
+    - 输入数据结构：
+      - references: list[dict[str, Any]]，默认=无默认值，说明：参考文献条目集合。
+      - evidence: list[dict[str, Any]]，默认=无默认值，说明：由调用方提供的业务参数。
+      - claim_map: list[dict[str, Any]]，默认=无默认值，说明：由调用方提供的业务参数。
+    - 输出数据结构：bool
+    - 执行步骤：
+      1. 表达式执行：'Internal helper for "app/eval/regression_suite.py".'
+      2. 变量赋值：used_evidence_ids <- {evidence_id for item in claim_map for evidence_id in item.get('evidenceIds', []) if isinstance(evidence_id, str)}
+      3. 变量赋值：used_titles <- {item.get('title', '') for item in evidence if item.get('chunkId', '') in used_evidence_ids}
+      4. 变量赋值：ref_titles <- {item.get('title', '') for item in references}
+      5. 结果返回：return ref_titles == used_titles
+    """
+
+
     used_evidence_ids = {
         evidence_id
         for item in claim_map
@@ -138,6 +322,25 @@ def _check_alignment(
 
 
 def evaluate_case_response(case: RegressionCase, response: GenerateResponse) -> CaseResult:
+    """
+    函数说明：
+    - 作用：业务处理函数，完成一个明确的子任务。
+    - 参数注入：
+      - 参数由调用方在函数调用时显式传入。
+    - 输入数据结构：
+      - case: RegressionCase，默认=无默认值，说明：由调用方提供的业务参数。
+      - response: GenerateResponse，默认=无默认值，说明：由调用方提供的业务参数。
+    - 输出数据结构：CaseResult
+    - 执行步骤：
+      1. 表达式执行：'Business function "evaluate_case_response".'
+      2. 变量赋值：payload <- response.model_dump()
+      3. 变量赋值：references <- payload.get('references', [])
+      4. 变量赋值：evidence <- payload.get('evidence', [])
+      5. 变量赋值：claim_map <- payload.get('claimEvidenceMap', [])
+      6. 变量赋值：grounding <- payload.get('groundingValidation', {}) or {}
+    """
+
+
     payload = response.model_dump()
     references = payload.get("references", [])
     evidence = payload.get("evidence", [])
@@ -207,6 +410,24 @@ def evaluate_case_response(case: RegressionCase, response: GenerateResponse) -> 
 
 
 def _build_summary(results: list[CaseResult]) -> dict[str, Any]:
+    """
+    函数说明：
+    - 作用：内部辅助函数，被同模块核心流程调用。
+    - 参数注入：
+      - 参数由调用方在函数调用时显式传入。
+    - 输入数据结构：
+      - results: list[CaseResult]，默认=无默认值，说明：由调用方提供的业务参数。
+    - 输出数据结构：dict[str, Any]
+    - 执行步骤：
+      1. 表达式执行：'Internal helper for "app/eval/regression_suite.py".'
+      2. 变量赋值：total <- len(results)
+      3. 变量赋值：passed_results <- [item for item in results if item.passed]
+      4. 变量赋值：metrics <- [item.metrics for item in results if item.metrics is not None]
+      5. 变量赋值：reference_counts <- [metric.reference_count for metric in metrics]
+      6. 变量赋值：grounded_ratios <- [metric.grounded_ratio for metric in metrics]
+    """
+
+
     total = len(results)
     passed_results = [item for item in results if item.passed]
     metrics = [item.metrics for item in results if item.metrics is not None]
@@ -232,10 +453,29 @@ def _build_summary(results: list[CaseResult]) -> dict[str, Any]:
 
 
 def _apply_deterministic_overrides() -> None:
+    """
+    函数说明：
+    - 作用：内部辅助函数，被同模块核心流程调用。
+    - 参数注入：
+      - 参数由调用方在函数调用时显式传入。
+    - 输入数据结构：
+      - 无显式参数。
+    - 输出数据结构：None
+    - 执行步骤：
+      1. 表达式执行：'Internal helper for "app/eval/regression_suite.py".'
+      2. 变量赋值：os.environ['VECTOR_RETRIEVAL_ENABLED'] <- 'false'
+      3. 变量赋值：os.environ['RETRIEVAL_MODE'] <- 'lexical'
+      4. 变量赋值：os.environ['SEARCH_MODE'] <- 'mock'
+      5. 变量赋值：os.environ['SEARCH_FALLBACK_TO_MOCK'] <- 'true'
+      6. 变量赋值：os.environ['MEMORY_ENABLED'] <- 'false'
+    """
+
+
     os.environ["VECTOR_RETRIEVAL_ENABLED"] = "false"
     os.environ["RETRIEVAL_MODE"] = "lexical"
     os.environ["SEARCH_MODE"] = "mock"
     os.environ["SEARCH_FALLBACK_TO_MOCK"] = "true"
+    os.environ["MEMORY_ENABLED"] = "false"
     os.environ["REACT_DECIDER_MODE"] = "rule"
     os.environ["REACT_FORCE_DECIDER"] = "false"
     os.environ["KB_ENABLED"] = "false"
@@ -249,6 +489,27 @@ def run_regression_suite(
     deterministic: bool = True,
     max_cases: int | None = None,
 ) -> dict[str, Any]:
+    """
+    函数说明：
+    - 作用：业务处理函数，完成一个明确的子任务。
+    - 参数注入：
+      - 参数由调用方在函数调用时显式传入。
+    - 输入数据结构：
+      - dataset_path: str | Path，默认=无默认值，说明：由调用方提供的业务参数。
+      - output_path: str | Path，默认=无默认值，说明：由调用方提供的业务参数。
+      - deterministic: bool，默认=无默认值，说明：由调用方提供的业务参数。
+      - max_cases: int | None，默认=无默认值，说明：由调用方提供的业务参数。
+    - 输出数据结构：dict[str, Any]
+    - 执行步骤：
+      1. 表达式执行：'Business function "run_regression_suite".'
+      2. 条件判断：if deterministic
+      3. 变量赋值：dataset <- load_regression_cases(dataset_path)
+      4. 变量赋值：cases <- dataset.cases[:max_cases] if max_cases else dataset.cases
+      5. 变量赋值：orchestrator <- AgentOrchestrator()
+      6. AnnAssign 语句
+    """
+
+
     if deterministic:
         _apply_deterministic_overrides()
 
@@ -286,4 +547,3 @@ def run_regression_suite(
         encoding="utf-8",
     )
     return report
-

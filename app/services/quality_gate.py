@@ -1,3 +1,16 @@
+"""
+模块说明：
+- 职责：服务策略模块，承载校验、重排、质量门禁等业务规则。
+- 数据结构：
+  - QualityGate，以方法行为为主。
+- 参数注入：通过 `get_settings` 注入环境配置参数。
+- 主要入口：
+  - _title_key
+  - _dedup_evidence
+  - QualityGate
+"""
+
+
 import re
 
 from app.core.config import get_settings
@@ -6,10 +19,41 @@ from app.tools.search_utils import matches_domain_constraint, matches_topic_anch
 
 
 def _title_key(text: str) -> str:
+    """
+    函数说明：
+    - 作用：内部辅助函数，被同模块核心流程调用。
+    - 参数注入：
+      - 参数由调用方在函数调用时显式传入。
+    - 输入数据结构：
+      - text: str，默认=无默认值，说明：由调用方提供的业务参数。
+    - 输出数据结构：str
+    - 执行步骤：
+      1. 表达式执行：'Internal helper for "app/services/quality_gate.py".'
+      2. 结果返回：return re.sub('[^a-z0-9\\u4e00-\\u9fff]+', '', text.lower().strip())
+    """
+
+
     return re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", text.lower().strip())
 
 
 def _dedup_evidence(items: list[EvidenceItem]) -> list[EvidenceItem]:
+    """
+    函数说明：
+    - 作用：内部辅助函数，被同模块核心流程调用。
+    - 参数注入：
+      - 参数由调用方在函数调用时显式传入。
+    - 输入数据结构：
+      - items: list[EvidenceItem]，默认=无默认值，说明：由调用方提供的业务参数。
+    - 输出数据结构：list[EvidenceItem]
+    - 执行步骤：
+      1. 表达式执行：'Internal helper for "app/services/quality_gate.py".'
+      2. AnnAssign 语句
+      3. AnnAssign 语句
+      4. 循环处理：for item in items
+      5. 结果返回：return output
+    """
+
+
     seen: set[str] = set()
     output: list[EvidenceItem] = []
     for item in items:
@@ -21,9 +65,30 @@ def _dedup_evidence(items: list[EvidenceItem]) -> list[EvidenceItem]:
 
 
 class QualityGate:
-    """Apply post-retrieval quality constraints before report writing."""
+    """
+    类说明：
+    - 作用：业务类，封装状态与相关方法。
+    - 数据结构：
+      - 本类主要通过方法行为表达逻辑，字段较少或动态生成。
+    - 参数注入：实例化参数由调用方构造并传入。
+    """
+
 
     def __init__(self) -> None:
+        """
+        函数说明：
+        - 作用：内部辅助函数，被同模块核心流程调用。
+        - 参数注入：
+          - 构造函数参数由实例化调用方注入。
+        - 输入数据结构：
+          - self: Any，默认=无默认值，说明：类实例本身，由 Python 运行时自动传入。
+        - 输出数据结构：None
+        - 执行步骤：
+          1. 表达式执行：'Internal helper for "app/services/quality_gate.py".'
+          2. 变量赋值：self.settings <- get_settings()
+        """
+
+
         self.settings = get_settings()
 
     def apply(
@@ -34,6 +99,28 @@ class QualityGate:
         summaries: list[ReferenceSummary],
         evidence: list[EvidenceItem],
     ) -> dict[str, object]:
+        """
+        函数说明：
+        - 作用：业务处理函数，完成一个明确的子任务。
+        - 参数注入：
+          - 参数由调用方在函数调用时显式传入。
+        - 输入数据结构：
+          - self: Any，默认=无默认值，说明：类实例本身，由 Python 运行时自动传入。
+          - topic: str，默认=无默认值，说明：用户主题输入，用于检索和写作主线。
+          - ranked: list[ReferenceCandidate]，默认=无默认值，说明：排序后的候选结果。
+          - summaries: list[ReferenceSummary]，默认=无默认值，说明：结构化摘要集合。
+          - evidence: list[EvidenceItem]，默认=无默认值，说明：由调用方提供的业务参数。
+        - 输出数据结构：dict[str, object]
+        - 执行步骤：
+          1. 表达式执行：'Method "apply" of class "QualityGate".'
+          2. 条件判断：if not self.settings.quality_gate_enabled
+          3. 变量赋值：ranked_before <- len(ranked)
+          4. 变量赋值：summaries_before <- len(summaries)
+          5. 变量赋值：evidence_before <- len(evidence)
+          6. 变量赋值：evidence_sorted <- sorted(evidence, key=lambda item: item.score, reverse=True)
+        """
+
+
         if not self.settings.quality_gate_enabled:
             return {
                 "ranked": ranked,

@@ -1,0 +1,319 @@
+{
+  "generatedAt": "2026-04-26T03:46:52.567105+00:00",
+  "datasetVersion": "v1.0.0",
+  "datasetDescription": "Deterministic retrieval benchmark for RAG evidence quality.",
+  "deterministic": true,
+  "documentsCount": 8,
+  "chunksCount": 8,
+  "summary": {
+    "totalCases": 5,
+    "passedCases": 5,
+    "failedCases": 0,
+    "passRate": 1.0,
+    "avgRecallAtK": {
+      "1": 0.7,
+      "3": 0.9,
+      "5": 1.0
+    },
+    "avgMRRAtK": {
+      "1": 1.0,
+      "3": 1.0,
+      "5": 1.0
+    },
+    "avgNDCGAtK": {
+      "1": 1.0,
+      "3": 0.8905,
+      "5": 0.9433
+    },
+    "avgPrecisionAtK": {
+      "1": 1.0,
+      "3": 0.4667,
+      "5": 0.32
+    },
+    "hitRateAtK": {
+      "1": 1.0,
+      "3": 1.0,
+      "5": 1.0
+    },
+    "avgEvidenceCount": 6.6,
+    "avgUniquePapersCount": 6.6
+  },
+  "results": [
+    {
+      "case_id": "ret-001",
+      "query": "clinical diagnosis support with large language models",
+      "passed": true,
+      "failures": [],
+      "checks": {
+        "non_empty_evidence": true,
+        "recall_at_max_k_ok": true,
+        "mrr_at_max_k_ok": true,
+        "ndcg_at_max_k_ok": true
+      },
+      "metrics": {
+        "evidence_count": 7,
+        "unique_papers_count": 7,
+        "metrics_at_k": {
+          "1": {
+            "hit": true,
+            "hitCount": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          },
+          "3": {
+            "hit": true,
+            "hitCount": 1,
+            "recall": 1.0,
+            "precision": 0.3333,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          },
+          "5": {
+            "hit": true,
+            "hitCount": 1,
+            "recall": 1.0,
+            "precision": 0.2,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          }
+        }
+      },
+      "relevant_paper_ids": [
+        "paper_med_diag"
+      ],
+      "predicted_paper_ids": [
+        "paper_med_diag",
+        "paper_aiops",
+        "paper_multimodal_imaging",
+        "paper_med_hallu",
+        "paper_transformer_scaling",
+        "paper_radiology_report",
+        "paper_rag_grounding"
+      ],
+      "missing_relevant_paper_ids": []
+    },
+    {
+      "case_id": "ret-002",
+      "query": "hallucination mitigation in medical llm assistants",
+      "passed": true,
+      "failures": [],
+      "checks": {
+        "non_empty_evidence": true,
+        "recall_at_max_k_ok": true,
+        "mrr_at_max_k_ok": true,
+        "ndcg_at_max_k_ok": true
+      },
+      "metrics": {
+        "evidence_count": 6,
+        "unique_papers_count": 6,
+        "metrics_at_k": {
+          "1": {
+            "hit": true,
+            "hitCount": 1,
+            "recall": 0.5,
+            "precision": 1.0,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          },
+          "3": {
+            "hit": true,
+            "hitCount": 1,
+            "recall": 0.5,
+            "precision": 0.3333,
+            "mrr": 1.0,
+            "ndcg": 0.6131
+          },
+          "5": {
+            "hit": true,
+            "hitCount": 2,
+            "recall": 1.0,
+            "precision": 0.4,
+            "mrr": 1.0,
+            "ndcg": 0.8772
+          }
+        }
+      },
+      "relevant_paper_ids": [
+        "paper_med_hallu",
+        "paper_rag_grounding"
+      ],
+      "predicted_paper_ids": [
+        "paper_med_hallu",
+        "paper_med_diag",
+        "paper_multimodal_imaging",
+        "paper_rag_grounding",
+        "paper_aiops",
+        "paper_radiology_report"
+      ],
+      "missing_relevant_paper_ids": []
+    },
+    {
+      "case_id": "ret-003",
+      "query": "multimodal llm for medical imaging diagnosis",
+      "passed": true,
+      "failures": [],
+      "checks": {
+        "non_empty_evidence": true,
+        "recall_at_max_k_ok": true,
+        "mrr_at_max_k_ok": true,
+        "ndcg_at_max_k_ok": true
+      },
+      "metrics": {
+        "evidence_count": 6,
+        "unique_papers_count": 6,
+        "metrics_at_k": {
+          "1": {
+            "hit": true,
+            "hitCount": 1,
+            "recall": 0.5,
+            "precision": 1.0,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          },
+          "3": {
+            "hit": true,
+            "hitCount": 2,
+            "recall": 1.0,
+            "precision": 0.6667,
+            "mrr": 1.0,
+            "ndcg": 0.9197
+          },
+          "5": {
+            "hit": true,
+            "hitCount": 2,
+            "recall": 1.0,
+            "precision": 0.4,
+            "mrr": 1.0,
+            "ndcg": 0.9197
+          }
+        }
+      },
+      "relevant_paper_ids": [
+        "paper_multimodal_imaging",
+        "paper_radiology_report"
+      ],
+      "predicted_paper_ids": [
+        "paper_multimodal_imaging",
+        "paper_med_diag",
+        "paper_radiology_report",
+        "paper_med_hallu",
+        "paper_aiops",
+        "paper_rag_grounding"
+      ],
+      "missing_relevant_paper_ids": []
+    },
+    {
+      "case_id": "ret-004",
+      "query": "evidence grounded rag in healthcare qa systems",
+      "passed": true,
+      "failures": [],
+      "checks": {
+        "non_empty_evidence": true,
+        "recall_at_max_k_ok": true,
+        "mrr_at_max_k_ok": true,
+        "ndcg_at_max_k_ok": true
+      },
+      "metrics": {
+        "evidence_count": 6,
+        "unique_papers_count": 6,
+        "metrics_at_k": {
+          "1": {
+            "hit": true,
+            "hitCount": 1,
+            "recall": 0.5,
+            "precision": 1.0,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          },
+          "3": {
+            "hit": true,
+            "hitCount": 2,
+            "recall": 1.0,
+            "precision": 0.6667,
+            "mrr": 1.0,
+            "ndcg": 0.9197
+          },
+          "5": {
+            "hit": true,
+            "hitCount": 2,
+            "recall": 1.0,
+            "precision": 0.4,
+            "mrr": 1.0,
+            "ndcg": 0.9197
+          }
+        }
+      },
+      "relevant_paper_ids": [
+        "paper_rag_grounding",
+        "paper_med_hallu"
+      ],
+      "predicted_paper_ids": [
+        "paper_rag_grounding",
+        "paper_radiology_report",
+        "paper_med_hallu",
+        "paper_med_diag",
+        "paper_multimodal_imaging",
+        "paper_aiops"
+      ],
+      "missing_relevant_paper_ids": []
+    },
+    {
+      "case_id": "ret-005",
+      "query": "transformer scaling laws and architecture tradeoffs",
+      "passed": true,
+      "failures": [],
+      "checks": {
+        "non_empty_evidence": true,
+        "recall_at_max_k_ok": true,
+        "mrr_at_max_k_ok": true,
+        "ndcg_at_max_k_ok": true
+      },
+      "metrics": {
+        "evidence_count": 8,
+        "unique_papers_count": 8,
+        "metrics_at_k": {
+          "1": {
+            "hit": true,
+            "hitCount": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          },
+          "3": {
+            "hit": true,
+            "hitCount": 1,
+            "recall": 1.0,
+            "precision": 0.3333,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          },
+          "5": {
+            "hit": true,
+            "hitCount": 1,
+            "recall": 1.0,
+            "precision": 0.2,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          }
+        }
+      },
+      "relevant_paper_ids": [
+        "paper_transformer_scaling"
+      ],
+      "predicted_paper_ids": [
+        "paper_transformer_scaling",
+        "paper_multimodal_imaging",
+        "paper_radiology_report",
+        "paper_med_diag",
+        "paper_aiops",
+        "paper_rag_grounding",
+        "paper_quantum_crypto",
+        "paper_med_hallu"
+      ],
+      "missing_relevant_paper_ids": []
+    }
+  ]
+}

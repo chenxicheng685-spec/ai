@@ -182,7 +182,7 @@
       "useExternalKnowledge": false,
       "minReferenceCount": 1,
       "minGroundedRatio": 0.9,
-      "minRelevanceRatio": 0.4
+      "minRelevanceRatio": 0.35
     }
   ]
 }

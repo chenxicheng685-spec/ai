@@ -1,0 +1,184 @@
+{
+  "version": "v1.0.0",
+  "description": "Deterministic retrieval benchmark for RAG evidence quality.",
+  "documents": [
+    {
+      "paperId": "paper_med_diag",
+      "title": "Large Language Models for Clinical Diagnosis Support",
+      "content": "Large language models can support clinical diagnosis and decision support in hospitals. The paper studies diagnostic triage workflows, safety constraints, and evidence-grounded reporting in medical environments. It emphasizes clinical decision support and diagnosis consistency."
+    },
+    {
+      "paperId": "paper_med_hallu",
+      "title": "Hallucination Mitigation for Medical LLM Assistants",
+      "content": "Medical assistants based on large language models face hallucination risk. This work evaluates factual consistency, uncertainty calibration, and citation-grounded generation. It proposes mitigation methods for hallucination in clinical response generation."
+    },
+    {
+      "paperId": "paper_multimodal_imaging",
+      "title": "Multimodal LLMs in Medical Imaging and Triage",
+      "content": "Multimodal models combine text and medical imaging for diagnosis support. The study reviews radiology triage, image-text reasoning, and multimodal clinical workflows. It focuses on imaging diagnosis and multimodal evidence fusion."
+    },
+    {
+      "paperId": "paper_radiology_report",
+      "title": "Transformer Models for Radiology Report Generation",
+      "content": "Transformer-based models are widely used in radiology report generation. The paper compares report drafting quality, terminology accuracy, and workflow integration for imaging diagnosis. It discusses report generation in radiology practice."
+    },
+    {
+      "paperId": "paper_rag_grounding",
+      "title": "Evidence-grounded RAG for Healthcare QA",
+      "content": "Retrieval-augmented generation improves healthcare question answering by grounding claims in external evidence. The pipeline uses document chunking, retrieval, and claim-evidence alignment. It details grounding validation and evidence constraints for medical QA."
+    },
+    {
+      "paperId": "paper_transformer_scaling",
+      "title": "Transformer Architectures and Scaling Laws",
+      "content": "This review explains transformer architectures, scaling laws, optimization behavior, and practical limitations. It focuses on model scale, capability growth, and engineering trade-offs across language model families."
+    },
+    {
+      "paperId": "paper_aiops",
+      "title": "AIOps with Large Language Models",
+      "content": "Large language models are increasingly used in AIOps for incident analysis, root cause reasoning, and operation automation. The study covers alert triage, service reliability, and operations workflows with language agents."
+    },
+    {
+      "paperId": "paper_quantum_crypto",
+      "title": "Applications of Quantum Computing in Cryptography",
+      "content": "Quantum computing impacts cryptography through post-quantum algorithms, key exchange design, and threat analysis. The paper discusses cryptographic protocol updates under quantum attack assumptions."
+    }
+  ],
+  "cases": [
+    {
+      "id": "ret-001",
+      "query": "clinical diagnosis support with large language models",
+      "queries": [
+        "medical diagnosis decision support llm",
+        "hospital diagnostic triage language model"
+      ],
+      "relevantPaperIds": [
+        "paper_med_diag"
+      ],
+      "kValues": [
+        1,
+        3,
+        5
+      ],
+      "minRecallAtMaxK": 1.0,
+      "minMrrAtMaxK": 0.5,
+      "minNdcgAtMaxK": 0.6
+    },
+    {
+      "id": "ret-002",
+      "query": "hallucination mitigation in medical llm assistants",
+      "queries": [
+        "medical factual consistency llm",
+        "clinical uncertainty calibration with citations"
+      ],
+      "relevantPaperIds": [
+        "paper_med_hallu",
+        "paper_rag_grounding"
+      ],
+      "kValues": [
+        1,
+        3,
+        5
+      ],
+      "minRecallAtMaxK": 0.5,
+      "minMrrAtMaxK": 0.33,
+      "minNdcgAtMaxK": 0.45
+    },
+    {
+      "id": "ret-003",
+      "query": "multimodal llm for medical imaging diagnosis",
+      "queries": [
+        "image text reasoning in radiology",
+        "multimodal clinical triage"
+      ],
+      "relevantPaperIds": [
+        "paper_multimodal_imaging",
+        "paper_radiology_report"
+      ],
+      "kValues": [
+        1,
+        3,
+        5
+      ],
+      "minRecallAtMaxK": 0.5,
+      "minMrrAtMaxK": 0.33,
+      "minNdcgAtMaxK": 0.45
+    },
+    {
+      "id": "ret-004",
+      "query": "evidence grounded rag in healthcare qa systems",
+      "queries": [
+        "claim evidence alignment in medical qa",
+        "grounding validation for retrieval augmented generation"
+      ],
+      "relevantPaperIds": [
+        "paper_rag_grounding",
+        "paper_med_hallu"
+      ],
+      "kValues": [
+        1,
+        3,
+        5
+      ],
+      "minRecallAtMaxK": 0.5,
+      "minMrrAtMaxK": 0.33,
+      "minNdcgAtMaxK": 0.45
+    },
+    {
+      "id": "ret-005",
+      "query": "transformer scaling laws and architecture tradeoffs",
+      "queries": [
+        "llm scaling behavior",
+        "transformer model architecture review"
+      ],
+      "relevantPaperIds": [
+        "paper_transformer_scaling"
+      ],
+      "kValues": [
+        1,
+        3,
+        5
+      ],
+      "minRecallAtMaxK": 1.0,
+      "minMrrAtMaxK": 0.5,
+      "minNdcgAtMaxK": 0.6
+    },
+    {
+      "id": "ret-006",
+      "query": "aiops workflows with large language models",
+      "queries": [
+        "incident analysis and root cause with llm",
+        "operations automation language agents"
+      ],
+      "relevantPaperIds": [
+        "paper_aiops"
+      ],
+      "kValues": [
+        1,
+        3,
+        5
+      ],
+      "minRecallAtMaxK": 1.0,
+      "minMrrAtMaxK": 0.5,
+      "minNdcgAtMaxK": 0.6
+    },
+    {
+      "id": "ret-007",
+      "query": "applications of quantum computing in cryptography",
+      "queries": [
+        "post quantum cryptography",
+        "quantum threats to key exchange"
+      ],
+      "relevantPaperIds": [
+        "paper_quantum_crypto"
+      ],
+      "kValues": [
+        1,
+        3,
+        5
+      ],
+      "minRecallAtMaxK": 1.0,
+      "minMrrAtMaxK": 0.5,
+      "minNdcgAtMaxK": 0.6
+    }
+  ]
+}

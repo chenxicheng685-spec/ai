@@ -28,6 +28,85 @@ uvicorn app.main:app --reload --port 8000
 curl http://127.0.0.1:8000/health
 ```
 
+## MCP / Skill Access Layer
+
+Phase-5 capability decoupling is now available.
+
+- `GET /mcp/tools`: list reusable skills (name/description/input keys)
+- `POST /mcp/call`: call one skill directly through a unified MCP-style adapter
+- `GET /mcp/resources`: list MCP resources
+- `POST /mcp/resources/read`: read one MCP resource by `uri`
+- `POST /mcp/rpc`: unified JSON-RPC style entry (`tools/list`, `tools/call`, `resources/list`, `resources/read`)
+
+Core reusable skills:
+- `plan.query_decomposition`
+- `retrieve.search_literature`
+- `rank.dedup_references`
+- `rank.rerank_candidates`
+- `retrieve.evidence_chunks`
+- `fetch.reference_content`
+- `compose.summarize_papers`
+- `compose.write_report`
+- `quality.output_gate`
+- `validate.grounding_hard_gate`
+- `validate.references`
+- `agent.generate_report` (single-agent end-to-end entry)
+
+Example:
+
+```json
+POST /mcp/call
+{
+  "tool": "validate.references",
+  "arguments": {
+    "references": [
+      {
+        "title": "Paper A",
+        "url": "https://example.org/paper-a",
+        "doi": null,
+        "year": 2024,
+        "source": "mock"
+      }
+    ]
+  }
+}
+```
+
+Resource examples:
+- `resource://skills/catalog`
+- `resource://kb/stats`
+- `resource://tools/metrics`
+- `resource://memory/stats`
+- `resource://agent/capabilities`
+
+## Memory Module (Episodic)
+
+- `GET /memory/stats`: inspect memory storage status
+- `GET /memory/recall`: preview recalled memories and query hints
+- `POST /generate` supports memory controls:
+  - `useMemory` (default: `true`)
+  - `writeMemory` (default: `true`)
+  - `memoryNamespace` (default: `global`)
+
+Response includes `memory`:
+- `recalledCount`
+- `writtenCount`
+- `queryHintCount`
+- `recalled` (top recalled memory items)
+
+## Tool Contract / Registry v2
+
+- Unified tool contract model: `app/tools/contract.py`
+  - `ToolContract` (name/input keys/tags/timeout metadata)
+  - `ToolPlanStep` (declarative scheduling step)
+- Registry v2: `app/tools/registry.py`
+  - contract-aware execution
+  - declarative `run_plan(...)` execution
+  - built-in metrics (calls/success/failure/latency/hit ratio/error ratio)
+- Metrics APIs:
+  - `GET /tools/metrics`
+  - `POST /tools/metrics/reset`
+
 ## External Knowledge Base (Persistent RAG)
 
 You can ingest your own external materials and let `/generate` retrieve from them.
@@ -83,6 +162,7 @@ Response fields:
 - `evidence`: retrieved grounding chunks used by RAG retriever
 - `claimEvidenceMap`: claim-to-evidence links for auditability
 - `groundingValidation`: grounding coverage metrics (`claimsTotal`, `groundedClaims`, `groundedRatio`)
+- `strategyAudit`: structured decider audit trail (retrieval/evidence decisions, reason/source/confidence, stop reason)
 - `tokenUsage`: coarse token estimate for telemetry
 - `referenceValidation`: post-check summary for DOI/URL validity
 - `runTrace`: ReAct-style execution trace (step/tool/status/duration/input/output)
@@ -119,6 +199,37 @@ python -m app.eval.run_regression --max-cases 5
   - `alignedReferenceRate`
 - A non-zero exit code indicates at least one failed case.
 
+## RAG Retrieval Benchmark (Recall@K / MRR@K / nDCG@K)
+
+The project now includes a deterministic retrieval benchmark focused on strict RAG retrieval quality metrics.
+
+1. Dataset:
+- `data/eval/retrieval_cases.json` (query + relevant paper IDs + thresholds)
+
+2. Run retrieval benchmark:
+
+```bash
+python -m app.eval.run_retrieval_eval
+```
+
+3. Run partial benchmark:
+
+```bash
+python -m app.eval.run_retrieval_eval --max-cases 5
+```
+
+4. Output report:
+- Default output: `data/eval/reports/retrieval_latest.json`
+- Summary fields include:
+  - `avgRecallAtK`
+  - `avgMRRAtK`
+  - `avgNDCGAtK`
+  - `avgPrecisionAtK`
+  - `hitRateAtK`
+
+5. Exit behavior:
+- Non-zero exit code indicates at least one failed retrieval case.
+
 ## CI Gate (Tests + Regression)
 
 The repository now includes a CI workflow that blocks merges when quality checks fail:
@@ -126,6 +237,7 @@ The repository now includes a CI workflow that blocks merges when quality checks
 - Gate steps:
   - `python -m pytest -q`
   - `python -m app.eval.run_regression --output data/eval/reports/regression_ci.json`
+  - `python -m app.eval.run_retrieval_eval --output data/eval/reports/retrieval_ci.json`
 
 Local equivalent (PowerShell):
 
@@ -152,6 +264,9 @@ Recommended branch protection:
   - `QUALITY_MIN_EVIDENCE_SCORE`: minimum evidence score to pass quality gate
   - `QUALITY_MIN_REFERENCES_KEEP`: minimum references kept after quality filtering
   - `QUALITY_MIN_EVIDENCE_KEEP`: minimum evidence kept when fallback is triggered
+  - `GROUNDING_HARD_GATE_ENABLED`: block response when claim-evidence binding fails
+  - `GROUNDING_MIN_EVIDENCE_COVERAGE_RATIO`: minimum used-evidence coverage for hard gate
+  - `GROUNDING_REQUIRE_EVIDENCE_TAG`: enforce `[E*]` evidence tags on claim lines
   - `CLAIM_MATCH_STRICT_PAPER`: strict claim-evidence binding by same paper key (doi/url/title)
   - `CLAIM_MATCH_MIN_SCORE`: minimum evidence score for strict binding
   - `CLAIM_MATCH_FUZZY_MIN_SCORE`: fuzzy binding threshold (used only when strict mode is disabled)
@@ -171,8 +286,12 @@ Recommended branch protection:
   - `RAG_TOP_K`: max evidence chunks returned per request
   - `RAG_PER_PAPER_LIMIT`: max evidence chunks per paper
   - `RAG_MIN_SCORE`: minimum retrieval score for evidence selection
-  - Tool chain in `runTrace`:
-    `fetch_content -> chunk_documents -> retrieve_evidence -> hybrid_rank -> quality_gate`
+  - `RAG_MULTI_QUERY_ENABLED`: lexical retrieval uses multiple queries (topic + planner queries)
+  - `RAG_MULTI_QUERY_MAX_QUERIES`: max planner queries used for lexical fusion
+  - `RAG_RRF_K`: reciprocal-rank-fusion constant for multi-query evidence merge
+  - Vector retrieval now also consumes multi-queries and fuses per-query hits before hybrid merge.
+- Tool chain in `runTrace`:
+    `search_literature -> rank_and_dedup -> rerank_candidates -> topic_filter -> react_decide_next_step -> fetch_content -> chunk_documents -> retrieve_evidence -> hybrid_rank -> react_decide_evidence_strategy -> rerank_evidence -> quality_gate -> align_outputs_by_claims -> grounding_hard_gate`
   - Hard output alignment:
     - `align_outputs_by_claims` enforces `references/evidence` to match papers actually used by `claimEvidenceMap`.
     - If alignment prunes items, pipeline recomposes report once to keep report references consistent.
@@ -201,10 +320,21 @@ Recommended branch protection:
 - ReAct-style tracing:
   - `AGENT_MODE=react-lite`
   - `ENABLE_RUN_TRACE=true`
+  - `AGENT_STATE_TRACE_ENABLED`: include explicit state transitions in runTrace (`agent_state`)
+  - `AGENT_STAGE_RETRY_LIMIT`: max retry count per critical stage before recovery/fallback
   - `REACT_MIN_REFERENCES`: target minimum references before stopping search refinement
   - `REACT_MAX_ITERATIONS`: max retrieval/refinement loops
   - `REACT_FORCE_DECIDER`: always call decider once per loop (useful to verify Qwen decision source)
+  - `REACT_MIN_RELEVANCE_RATIO`: minimum relevance ratio expected before early stop
+  - `REACT_MIN_GROUNDING_SIGNAL`: minimum grounding signal expected before early stop
+  - `REACT_MAX_SEARCH_DEPTH`: maximum dynamic search depth in retrieval loops
+  - `REACT_DEPTH_STEP`: depth increment when decider chooses `expand_depth`
+  - `REACT_MOCK_SOURCE_THRESHOLD`: source skew threshold that triggers `rebalance_sources`
+  - `REACT_EVIDENCE_LOW_SCORE_THRESHOLD`: low-score threshold for evidence-stage degrade decision
+  - `REACT_EVIDENCE_LOW_RELEVANCE_THRESHOLD`: low relevance threshold for evidence-stage degrade decision
 - Each `runTrace.steps[i]` now includes `state` snapshot (iteration, candidate counts, target, etc.).
+  - For decider steps, `state` also includes explicit decision fields: `action`, `reason`, `confidence`.
+  - For stage resilience, runTrace can include `stage_retry` and `stage_recovery`.
 
 ## Qwen Decider (True ReAct Decision Layer)
 
@@ -220,6 +350,15 @@ Recommended branch protection:
   - `QWEN_MAX_OUTPUT_TOKENS=400`
 - For higher reasoning quality (higher cost), you can switch to `QWEN_MODEL=qwen-max`.
 - In `runTrace`, if Qwen call fails and rule fallback is used, decider output will show `source=rule_fallback` with fallback reason.
+- Retrieval decider actions:
+  - `stop`
+  - `refine_queries`
+  - `expand_depth`
+  - `rebalance_sources`
+- Evidence-stage decider actions:
+  - `apply_rerank`
+  - `skip_rerank`
+  - `degrade_to_lexical`
 
 ## Priority Focus
 
@@ -229,3 +368,9 @@ Recommended branch protection:
   - RAG
   - MCP
   - Skill
+
+## Final Handover
+
+- Delivery checklist and completion matrix: `FINAL_DELIVERY.md`
+- One-command local gate: `.\scripts\ci_gate.ps1`
+- One-command single-agent demo: `.\scripts\demo_single_agent_closure.ps1`
